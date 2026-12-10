@@ -3761,3 +3761,51 @@ html{scroll-behavior:smooth;scroll-padding-top:88px}
   .cookie-bar { left: 10px; right: 10px; width: auto; transform: translateY(140%); }
   .cookie-bar.show { transform: translateY(0); }
 }
+
+
+/* ==== Round 2 redesign pass ==== */
+/* Hero entrance: staggered fade-up, instant under reduced motion (rule below). */
+@keyframes heroIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.hero-panel > *, .home-hero__copy > * { animation: heroIn .7s cubic-bezier(.22,.61,.36,1) both; }
+.hero-panel > *:nth-child(2), .home-hero__copy > *:nth-child(2) { animation-delay: .08s; }
+.hero-panel > *:nth-child(3), .home-hero__copy > *:nth-child(3) { animation-delay: .16s; }
+.hero-panel > *:nth-child(4), .home-hero__copy > *:nth-child(4) { animation-delay: .24s; }
+.hero-panel > *:nth-child(5), .home-hero__copy > *:nth-child(5) { animation-delay: .32s; }
+.hero-panel > *:nth-child(6), .home-hero__copy > *:nth-child(6) { animation-delay: .4s; }
+/* No coloured side stripes on cards (or toasts/nav lists). */
+.card, .home-service-card, .insight-card, .detail-section, .panel, .toast { border-left: 1px solid var(--line); }
+.mobile-submenu a { border-left: 0; }
+.page-privacy .hero--privacy .legal-hero { border-left: 1px solid var(--line); }
+/* Calmer shapes: less excessive rounding. */
+:root { --r-lg: 18px; }
+/* Structured Services dropdown (hover, focus-within and .open click state). */
+.nav .nav-submenu { left: 50%; width: min(600px, 92vw); padding: 16px; transform: translate(-50%, 8px); transition: opacity .22s ease, transform .22s ease, visibility .22s; }
+.nav .nav-dropdown:hover .nav-submenu, .nav .nav-dropdown:focus-within .nav-submenu, .nav .nav-dropdown.open .nav-submenu { transform: translate(-50%, 0); opacity: 1; visibility: visible; pointer-events: auto; }
+.nav .nav-dropdown.open .nav-chevron { transform: rotate(180deg); }
+.nav-submenu__head { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 2px 8px 10px; border-bottom: 1px solid var(--line-soft); font-size: .78rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.nav-submenu__head a { text-transform: none; letter-spacing: 0; color: var(--brand); font-size: .9rem; }
+.nav-submenu__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3px 14px; margin-top: 10px; }
+.nav-submenu__foot { margin-top: 12px; padding: 10px 8px 2px; border-top: 1px solid var(--line-soft); }
+.nav-submenu__foot a { color: var(--brand); font-weight: 600; }
+@media (max-width: 760px) { .nav-submenu__grid { grid-template-columns: 1fr; } }
+/* Flatter hero backgrounds; remove floating decorative chips/glass overlays. */
+.hero--about, .hero--contact, .hero--services, .hero--products, .hero--careers, .hero--privacy, .hero--terms, .hero--insights { background: var(--paper); background-image: none !important; }
+.hero--about .hero-panel, .hero--contact .hero-panel, .hero--services .hero-panel, .hero--products .hero-panel, .hero--careers .hero-panel, .hero--privacy .hero-panel, .hero--terms .hero-panel, .hero--insights .hero-panel { background: var(--card) !important; background-image: none !important; }
+.hero--joblira { background: var(--brand); background-image: none !important; }
+.hero--joblira::before, .hero--joblira::after { display: none !important; }
+.home-hero__float, .home-hero__corner, .hero-art__glass, .hero-art__orb, .home-product__stamp { display: none !important; }
+/* Dedicated service pages. */
+.svc-breadcrumb { font-size: .88rem; color: var(--muted); padding-top: clamp(18px, 3vw, 28px); }
+.svc-breadcrumb a { color: var(--brand); font-weight: 600; }
+.svc-media img { width: 100%; height: 100%; min-height: 300px; object-fit: cover; border-radius: 24px; display: block; }
+.svc-panel { background: var(--brand); color: #fff; border-radius: 24px; padding: clamp(24px, 3.5vw, 40px); }
+.svc-panel h2, .svc-panel h3 { color: #fff; }
+.svc-panel--dark { background: var(--charcoal); }
+.svc-panel-list { margin: 14px 0 0; padding-left: 1.15rem; line-height: 1.75; }
+.svc-outcomes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.svc-outcome { border: 1px solid var(--line); border-radius: 18px; padding: 22px; background: var(--card); }
+@media (max-width: 860px) { .svc-outcomes { grid-template-columns: 1fr; } }
+@media (max-width: 860px) { .svc-media { order: 2; } }
+@media (prefers-reduced-motion: reduce) {
+  .hero-panel > *, .home-hero__copy > * { animation: none !important; }
+}

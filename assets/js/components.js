@@ -38,33 +38,41 @@
   /* ---------- Primary navigation ---------- */
   const NAV = [
     ['Home', '/'],
-    ['Services', 'services.html'],
-    ['Products', 'products.html'],
-    ['About', 'about.html'],
-    ['Insights', 'insights.html'],
-    ['Contact', 'contact.html']
+    ['Services', '/services'],
+    ['Products', '/products'],
+    ['About', '/about'],
+    ['Insights', '/blog'],
+    ['Contact', '/contact']
   ];
 
-  const path = location.pathname === '/' ? '/' : (location.pathname.split('/').pop() || '/');
-  const isCurrent = (href) => ((href === '/' && (path === '/' || path === 'index.html')) || href === path ? ' aria-current="page"' : '');
+  const segs = location.pathname.split('/').filter(Boolean).map(s => s.replace(/\.html$/, ''));
+  const path = segs.join('/');
+  const isCurrent = (href) => {
+    const h = href.replace(/\.html$/, '').replace(/^\//, '');
+    if (h === '') return path === '' || path === 'index';
+    if (h === 'services') return path === 'services' || path.startsWith('services/');
+    if (h === 'blog') return segs[0] === 'blog' || segs[0] === 'insights' || segs[0] === 'article';
+    return h === path;
+  };
 
   const SERVICE_LINKS = [
-    ['Web Design & Development', 'services.html#web-design-development'],
-    ['Software & Digital Product Development', 'services.html#software-product-development'],
-    ['Branding & Creative Design', 'services.html#branding-creative-design'],
-    ['Digital Strategy & Consulting', 'services.html#digital-strategy-consulting'],
-    ['Digital Marketing & Communications', 'services.html#digital-marketing-communications'],
-    ['IT Support & Technology Solutions', 'services.html#it-support-solutions'],
-    ['Academy & Professional Training', 'services.html#academy-training'],
+    ['Web Design & Development', '/services/web-design-development'],
+    ['Software & Digital Product Development', '/services/software-product-development'],
+    ['Branding & Creative Design', '/services/branding-creative-design'],
+    ['Digital Strategy & Consulting', '/services/digital-strategy-consulting'],
+    ['Digital Marketing & Communications', '/services/digital-marketing-communications'],
+    ['IT Support & Technology Solutions', '/services/it-support-solutions'],
+    ['Academy & Professional Training', '/services/academy-training'],
   ];
 
   const navLinks = NAV.map(([label, href]) => {
     if (label === 'Services') {
       return `<div class="nav-dropdown">
-        <a href="${href}" class="nav-link nav-link--parent"${isCurrent(href)} aria-haspopup="true">${label}<span class="nav-chevron" aria-hidden="true">⌄</span></a>
-        <div class="nav-submenu" aria-label="Services pages">
-          <a class="nav-submenu__overview" href="services.html">Overview <span aria-hidden="true">↗</span></a>
-          ${SERVICE_LINKS.map(([sub, url]) => `<a href="${url}">${sub}<span aria-hidden="true">↗</span></a>`).join('')}
+        <a href="${href}" class="nav-link nav-link--parent" id="services-menu-btn"${isCurrent(href)} aria-haspopup="true" aria-expanded="false" aria-controls="services-submenu">${label}<span class="nav-chevron" aria-hidden="true">⌄</span></a>
+        <div class="nav-submenu" id="services-submenu" aria-label="Services">
+          <div class="nav-submenu__head"><span>Our services</span><a href="/services">View all</a></div>
+          <div class="nav-submenu__grid">${SERVICE_LINKS.map(([sub, url]) => `<a href="${url}">${sub}<span aria-hidden="true">↗</span></a>`).join('')}</div>
+          <div class="nav-submenu__foot"><a href="/contact">Not sure what you need? Talk to our team</a></div>
         </div>
       </div>`;
     }
@@ -76,7 +84,7 @@
     return `<div class="mobile-nav-group${parent ? ' mobile-nav-group--services' : ''}">
       ${parent
         ? `<button class="mobile-nav-toggle" type="button" aria-expanded="false" aria-controls="mobile-services-submenu"><span>${label}</span><span class="mobile-nav-number mono muted">${String(i).padStart(2, '0')}</span><span class="mobile-nav-chevron" aria-hidden="true">⌄</span></button>
-          <div class="mobile-submenu" id="mobile-services-submenu" hidden><a href="services.html">All services <span aria-hidden="true">↗</span></a>${SERVICE_LINKS.map(([sub, url]) => `<a href="${url}">${sub}<span aria-hidden="true">↗</span></a>`).join('')}</div>`
+          <div class="mobile-submenu" id="mobile-services-submenu" hidden><a href="/services">All services <span aria-hidden="true">↗</span></a>${SERVICE_LINKS.map(([sub, url]) => `<a href="${url}">${sub}<span aria-hidden="true">↗</span></a>`).join('')}</div>`
         : `<a href="${href}"${isCurrent(href)}>${label}<span class="mono muted">${String(i).padStart(2, '0')}</span></a>`}
     </div>`;
   }).join('');
@@ -88,7 +96,7 @@
       ${LOGO}
       <nav class="nav-links" aria-label="Primary">${navLinks}</nav>
       <div class="nav-cta">
-        <a href="contact.html" class="btn btn--sm">Start a project</a>
+        <a href="/contact" class="btn btn--sm">Start a project</a>
       </div>
       <button id="menu-open" class="burger" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 7h18M3 12h18M3 17h18"/></svg>
@@ -105,13 +113,31 @@
     </div>
     <nav class="mobile-links" aria-label="Mobile">${mobileLinks}</nav>
     <div class="mobile-foot">
-      <a href="contact.html" class="btn btn--block">Start a project</a>
+      <a href="/contact" class="btn btn--block">Start a project</a>
       <a href="mailto:info@vatous.com.ng" class="btn btn--ghost btn--block" data-setting-href="email">info@vatous.com.ng</a>
     </div>
   </div>`;
 
   const mount = document.getElementById('site-header');
   if (mount) mount.innerHTML = header;
+
+  /* Services dropdown: click/touch toggle; Escape and outside-click close. */
+  const dropBtn = document.getElementById('services-menu-btn');
+  const dropPanel = document.getElementById('services-submenu');
+  const dropWrap = dropBtn ? dropBtn.closest('.nav-dropdown') : null;
+  const setDrop = (open) => {
+    if (!dropBtn || !dropPanel) return;
+    dropBtn.setAttribute('aria-expanded', String(open));
+    if (dropWrap) dropWrap.classList.toggle('open', open);
+  };
+  if (dropBtn) dropBtn.addEventListener('click', (e) => {
+    if (dropBtn.getAttribute('aria-expanded') !== 'true') { e.preventDefault(); setDrop(true); }
+  });
+  document.addEventListener('click', (e) => { if (dropWrap && !dropWrap.contains(e.target)) setDrop(false); });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && dropBtn && dropBtn.getAttribute('aria-expanded') === 'true') { setDrop(false); dropBtn.focus(); }
+  });
+  if (dropWrap) dropWrap.addEventListener('focusout', (e) => { if (!dropWrap.contains(e.relatedTarget)) setDrop(false); });
 
   /* ---------- Footer ---------- */
   const social = (key, fallback, label, pathD) => `
@@ -141,31 +167,31 @@
         <div class="footer-col">
           <h3>Services</h3>
           <ul>
-            <li><a href="services.html#web-design-development">Web Design & Development</a></li>
-            <li><a href="services.html#software-product-development">Software & Digital Product Development</a></li>
-            <li><a href="services.html#branding-creative-design">Branding & Creative Design</a></li>
-            <li><a href="services.html#digital-strategy-consulting">Digital Strategy & Consulting</a></li>
-            <li><a href="services.html#digital-marketing-communications">Digital Marketing & Communications</a></li>
-            <li><a href="services.html#it-support-solutions">IT Support & Technology Solutions</a></li>
-            <li><a href="services.html#academy-training">Academy & Professional Training</a></li>
+            <li><a href="/services/web-design-development">Web Design & Development</a></li>
+            <li><a href="/services/software-product-development">Software & Digital Product Development</a></li>
+            <li><a href="/services/branding-creative-design">Branding & Creative Design</a></li>
+            <li><a href="/services/digital-strategy-consulting">Digital Strategy & Consulting</a></li>
+            <li><a href="/services/digital-marketing-communications">Digital Marketing & Communications</a></li>
+            <li><a href="/services/it-support-solutions">IT Support & Technology Solutions</a></li>
+            <li><a href="/services/academy-training">Academy & Professional Training</a></li>
           </ul>
         </div>
 
         <div class="footer-col">
           <h3>Products</h3>
           <ul>
-            <li><a href="joblira.html">Joblira</a></li>
-            <li><a href="products.html">All products</a></li>
+            <li><a href="/joblira">Joblira</a></li>
+            <li><a href="/products">All products</a></li>
           </ul>
         </div>
 
         <div class="footer-col">
           <h3>Company</h3>
           <ul>
-            <li><a href="about.html">About</a></li>
-            <li><a href="careers.html">Careers</a></li>
-            <li><a href="insights.html">Insights</a></li>
-            <li><a href="contact.html">Contact</a></li>
+            <li><a href="/about">About</a></li>
+            <li><a href="/careers">Careers</a></li>
+            <li><a href="/blog">Insights</a></li>
+            <li><a href="/contact">Contact</a></li>
           </ul>
         </div>
 
@@ -183,8 +209,8 @@
       <div class="footer-bottom">
         <span>&copy; <span data-year>2026</span> Vatous Global Solutions. All rights reserved.</span>
         <span class="footer-legal">
-          <a href="privacy.html">Privacy</a>
-          <a href="terms.html">Terms</a>
+          <a href="/privacy">Privacy</a>
+          <a href="/terms">Terms</a>
         </span>
       </div>
     </div>
@@ -229,7 +255,7 @@
     bar.setAttribute('role', 'region');
     bar.setAttribute('aria-label', 'Cookie notice');
     bar.innerHTML = `
-      <p class="cookie-text">We use minimal, privacy-respecting cookies to run this site and understand usage. For privacy questions, use our <a href="contact.html" style="text-decoration:underline">contact page</a>.</p>
+      <p class="cookie-text">We use minimal, privacy-respecting cookies to run this site and understand usage. For privacy questions, use our <a href="/contact" style="text-decoration:underline">contact page</a>.</p>
       <div class="cookie-actions">
         <button type="button" class="btn btn--ghost btn--sm" data-consent="declined">Decline</button>
         <button type="button" class="btn btn--sm" data-consent="accepted">Accept</button>

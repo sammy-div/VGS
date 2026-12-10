@@ -4,64 +4,139 @@
   "trailingSlash": false,
   "redirects": [
     {
+      "source": "/services/index.html",
+      "destination": "/services",
+      "statusCode": 301
+    },
+    {
+      "source": "/services/index",
+      "destination": "/services",
+      "statusCode": 301
+    },
+    {
+      "source": "/about.html",
+      "destination": "/about",
+      "statusCode": 301
+    },
+    {
+      "source": "/services.html",
+      "destination": "/services",
+      "statusCode": 301
+    },
+    {
+      "source": "/products.html",
+      "destination": "/products",
+      "statusCode": 301
+    },
+    {
+      "source": "/joblira.html",
+      "destination": "/joblira",
+      "statusCode": 301
+    },
+    {
+      "source": "/contact.html",
+      "destination": "/contact",
+      "statusCode": 301
+    },
+    {
+      "source": "/careers.html",
+      "destination": "/careers",
+      "statusCode": 301
+    },
+    {
+      "source": "/privacy.html",
+      "destination": "/privacy",
+      "statusCode": 301
+    },
+    {
+      "source": "/terms.html",
+      "destination": "/terms",
+      "statusCode": 301
+    },
+    {
+      "source": "/admin.html",
+      "destination": "/admin",
+      "statusCode": 301
+    },
+    {
+      "source": "/insights.html",
+      "destination": "/blog",
+      "statusCode": 301
+    },
+    {
+      "source": "/insights",
+      "destination": "/blog",
+      "statusCode": 301
+    },
+    {
+      "source": "/article.html",
+      "destination": "/blog",
+      "statusCode": 301
+    },
+    {
+      "source": "/article",
+      "destination": "/blog",
+      "statusCode": 301
+    },
+    {
       "source": "/advisory",
-      "destination": "/services#digital-strategy-consulting",
-      "permanent": true
+      "destination": "/services/digital-strategy-consulting",
+      "statusCode": 301
     },
     {
       "source": "/advisory.html",
-      "destination": "/services#digital-strategy-consulting",
-      "permanent": true
+      "destination": "/services/digital-strategy-consulting",
+      "statusCode": 301
     },
     {
       "source": "/ai-solutions",
-      "destination": "/services#software-product-development",
-      "permanent": true
+      "destination": "/services/software-product-development",
+      "statusCode": 301
     },
     {
       "source": "/ai-solutions.html",
-      "destination": "/services#software-product-development",
-      "permanent": true
+      "destination": "/services/software-product-development",
+      "statusCode": 301
     },
     {
       "source": "/automation",
-      "destination": "/services#software-product-development",
-      "permanent": true
+      "destination": "/services/software-product-development",
+      "statusCode": 301
     },
     {
       "source": "/automation.html",
-      "destination": "/services#software-product-development",
-      "permanent": true
+      "destination": "/services/software-product-development",
+      "statusCode": 301
     },
     {
       "source": "/creative-brand",
-      "destination": "/services#branding-creative-design",
-      "permanent": true
+      "destination": "/services/branding-creative-design",
+      "statusCode": 301
     },
     {
       "source": "/creative-brand.html",
-      "destination": "/services#branding-creative-design",
-      "permanent": true
+      "destination": "/services/branding-creative-design",
+      "statusCode": 301
     },
     {
       "source": "/learning",
-      "destination": "/services#academy-training",
-      "permanent": true
+      "destination": "/services/academy-training",
+      "statusCode": 301
     },
     {
       "source": "/learning.html",
-      "destination": "/services#academy-training",
-      "permanent": true
+      "destination": "/services/academy-training",
+      "statusCode": 301
     },
     {
       "source": "/product-development",
-      "destination": "/services#software-product-development",
-      "permanent": true
+      "destination": "/services/software-product-development",
+      "statusCode": 301
     },
     {
       "source": "/product-development.html",
-      "destination": "/services#software-product-development",
-      "permanent": true
+      "destination": "/services/software-product-development",
+      "statusCode": 301
     }
   ],
   "rewrites": [
