@@ -3836,3 +3836,5 @@ html{scroll-behavior:smooth;scroll-padding-top:88px}
 @media (max-width: 760px) {
   .page-about .hero--about .hero-title { font-size: clamp(2.35rem, 10vw, 4rem); max-width: 13ch; }
 }
+
+.service-unavailable { margin-top: 24px; }

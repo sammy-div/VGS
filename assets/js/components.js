@@ -280,7 +280,7 @@
   (function applySettings() {
     var SB_URL = 'https://drpvjnzuqhtlvgmtrthj.supabase.co';
     var SB_KEY = 'sb_publishable_-mBP1hR2CmFPTBg5KumEKg_AMbyTB9p';
-    fetch(SB_URL + '/rest/v1/site_settings?select=*&id=eq.1&limit=1', { headers: { apikey: SB_KEY } })
+    fetch(SB_URL + '/rest/v1/site_settings?select=*&id=eq.1&limit=1', { cache: 'no-store', headers: { apikey: SB_KEY } })
       .then(function (r) { return r.ok ? r.json() : []; })
       .then(function (rows) {
         var s = rows && rows[0];
@@ -290,6 +290,7 @@
         try { document.dispatchEvent(new CustomEvent('vg:settings', { detail: s })); } catch (_) {}
 
         applyTypography(s);
+        if (s.og_image) { const og = document.querySelector('meta[property="og:image"]'); if (og) og.content = s.og_image; }
 
         // Favicon (also apple-touch-icon if a raster is supplied)
         if (s.favicon_url) {
