@@ -222,10 +222,7 @@ async function blogEditor(r){
   if(!image.naturalWidth||!image.naturalHeight||image.naturalWidth*image.naturalHeight>40000000)throw new Error('Image dimensions are invalid or too large.');
   const scale=Math.min(1,2000/image.naturalWidth,2000/image.naturalHeight),canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(image.naturalWidth*scale));canvas.height=Math.max(1,Math.round(image.naturalHeight*scale));
   const ctx=canvas.getContext('2d',{alpha:false});ctx.drawImage(image,0,0,canvas.width,canvas.height);
-  const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/webp',0.82));
-  if(!blob)throw new Error('Image compression failed in this browser.');
-  if(blob.size>5*1024*1024)throw new Error('Compressed image is still above 5 MB. Choose a smaller image.');
-  return {blob,width:canvas.width,height:canvas.height};
+  let blob=null; for(const q of [0.82,0.7,0.58,0.46,0.36]){ blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/webp',q)); if(blob&&blob.size<950000)break; } while(blob&&blob.size>=950000&&canvas.width>480){ canvas.width=Math.max(320,Math.round(canvas.width*0.75)); canvas.height=Math.max(320,Math.round(canvas.height*0.75)); ctx.fillStyle='#ffffff'; ctx.fillRect(0,0,canvas.width,canvas.height); ctx.drawImage(image,0,0,canvas.width,canvas.height); blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/webp',0.55)); } if(!blob)throw new Error('Image compression failed in this browser.'); if(blob.size>=1000000)throw new Error('Could not compress this image below 1 MB. Choose a smaller or simpler image.'); return {blob,width:canvas.width,height:canvas.height};
  }
  async function storageImagePath(url){
   if(!url)return null;
@@ -274,6 +271,45 @@ async function blogEditor(r){
 async function settingsPage(){const d=await api('/rest/v1/site_settings?select=*&limit=1');if(!d.length)throw new Error('No site settings record exists.');state.settings=d[0];const keys=[['brand_name','Brand name'],['logo_url','Logo URL'],['favicon_url','Favicon URL'],['brand_description','Brand description'],['tagline','Tagline'],['email','Public email'],['phone','Phone'],['whatsapp','WhatsApp URL'],['whatsapp_text','WhatsApp message'],['address','Address'],['linkedin','LinkedIn URL'],['x_url','X URL'],['instagram','Instagram URL'],['facebook','Facebook URL'],['tiktok','TikTok URL'],['youtube','YouTube URL'],['font_primary','Primary font'],['font_secondary','Secondary font'],['font_tertiary','Tertiary font'],['type_scale','Typography scale'],['seo_title','Default SEO title'],['seo_description','Default SEO description'],['og_image','Open Graph image URL'],['announcement','Announcement banner'],['business_hours','Business hours'],['hero_eyebrow','Homepage hero eyebrow'],['hero_subheading','Homepage hero subheading'],['hero_cta','Primary CTA text'],['hero_cta2','Secondary CTA text'],['about_intro','About introduction'],['about_story1','About story section 1'],['about_story2','About story section 2'],['about_mission','Mission'],['about_vision','Vision'],['about_culture','Company culture'],['about_milestones','Milestones'],['blog_home_enabled','Show latest articles on homepage'],['blog_home_title','Homepage insights heading'],['blog_home_intro','Homepage insights introduction'],['blog_home_limit','Homepage article count'],['blog_home_order','Article sorting field'],['blog_home_direction','Article sorting direction'],['blog_page_size','Insights page size'],['blog_title','Blog title'],['blog_description','Blog description'],['blog_layout','Blog listing layout'],['blog_excerpt_length','Excerpt character limit'],['blog_content_width','Article content width (px)'],['blog_show_related','Show related articles'],['blog_show_toc','Show table of contents'],['blog_search_enabled','Enable blog search'],['blog_ads_enabled','Enable advertisements'],['blog_ads_publisher_id','AdSense publisher ID'],['blog_ads_article_slot','In-article ad unit ID'],['blog_ads_listing_slot','Listing ad unit ID'],['blog_ads_after_article_slot','After-article ad unit ID'],['blog_ads_article_enabled','Enable in-article ads'],['blog_ads_listing_enabled','Enable listing ads'],['blog_ads_after_article_enabled','Enable after-article ads'],['blog_image_quality','Image quality (1-100)'],['blog_image_max_upload_mb','Maximum image upload (MB)'],['blog_image_preferred_format','Preferred image output format'],['blog_featured_image_ratio','Featured image aspect ratio']];$('#content').innerHTML='<div class="heading"><div><h2>Website settings</h2><p class="muted">Update shared settings stored in Supabase. Only fields listed here are changed.</p></div></div><form class="card editor" id="settings-form"><div class="form-grid">'+keys.map(([k,l])=>'<div class="field '+(['brand_description','seo_description','announcement','hero_subheading','joblira_intro','about_intro','about_story1','about_story2','about_mission','about_vision','about_culture','about_milestones','founder_bio','founder_quote','joblira_problem','joblira_why','joblira_challenge','joblira_approach','joblira_outcome','blog_home_title','blog_home_intro'].includes(k)?'span-2':'')+'"><label for="s-'+k+'">'+l+'</label>'+(['blog_home_enabled','blog_show_related','blog_show_toc','blog_search_enabled','blog_ads_enabled','blog_ads_article_enabled','blog_ads_listing_enabled','blog_ads_after_article_enabled'].includes(k)?'<select id="s-'+k+'" name="'+k+'"><option value="true" '+(d[k]!==false&&d[k]!=='false'?'selected':'')+'>Enabled</option><option value="false" '+(d[k]===false||d[k]==='false'?'selected':'')+'>Disabled</option></select>':k==='blog_layout'?'<select id="s-'+k+'" name="'+k+'"><option value="grid" '+((d[k]||'grid')==='grid'?'selected':'')+'>Grid</option><option value="list" '+(d[k]==='list'?'selected':'')+'>List</option><option value="compact" '+(d[k]==='compact'?'selected':'')+'>Compact</option></select>':k==='blog_home_order'?'<select id="s-'+k+'" name="'+k+'"><option value="published_at" '+((d[k]||'published_at')==='published_at'?'selected':'')+'>Publish date</option><option value="created_at" '+(d[k]==='created_at'?'selected':'')+'>Creation date</option><option value="updated_at" '+(d[k]==='updated_at'?'selected':'')+'>Last updated</option><option value="title" '+(d[k]==='title'?'selected':'')+'>Title</option><option value="read_minutes" '+(d[k]==='read_minutes'?'selected':'')+'>Reading time</option></select>':k==='blog_home_direction'?'<select id="s-'+k+'" name="'+k+'"><option value="desc" '+((d[k]||'desc')==='desc'?'selected':'')+'>Descending</option><option value="asc" '+(d[k]==='asc'?'selected':'')+'>Ascending</option></select>':['blog_home_limit','blog_page_size','blog_excerpt_length','blog_content_width','blog_image_quality','blog_image_max_upload_mb'].includes(k)?'<input type="number" id="s-'+k+'" name="'+k+'" min="1" max="'+(k==='blog_home_limit'?12:30)+'" value="'+esc(d[k]|| (k==='blog_home_limit'?3:9))+'">':(['blog_home_intro','brand_description','seo_description','announcement','hero_subheading','joblira_intro','about_intro','about_story1','about_story2','about_mission','about_vision','about_culture','about_milestones','founder_bio','founder_quote','joblira_problem','joblira_why','joblira_challenge','joblira_approach','joblira_outcome','business_hours','whatsapp_text'].includes(k)?'<textarea id="s-'+k+'" name="'+k+'" rows="'+(['seo_description','announcement','hero_subheading','whatsapp_text'].includes(k)?3:5)+'">'+esc(d[k]||'')+'</textarea>':'<input id="s-'+k+'" name="'+k+'" value="'+esc(d[k]||'')+'">'))+'</div>').join('')+'</div><div class="actions"><button class="btn primary" type="submit">Save settings</button><button class="btn" type="button" id="reset-settings">Reset changes</button></div><p class="muted small">Some static page text is maintained in the website files and may not be controlled by these settings.</p></form>';$('#reset-settings').onclick=()=>settingsPage();$('#settings-form').onsubmit=async e=>{e.preventDefault();const form=e.currentTarget,submit=form.querySelector('[type="submit"]'),payload=Object.fromEntries(new FormData(form).entries());['blog_home_enabled','blog_show_related','blog_show_toc','blog_search_enabled','blog_ads_enabled','blog_ads_article_enabled','blog_ads_listing_enabled','blog_ads_after_article_enabled'].forEach(k=>{if(k in payload)payload[k]=payload[k]==='true';});payload.blog_image_quality=Math.min(100,Math.max(1,Number(payload.blog_image_quality)||82));payload.blog_image_max_upload_mb=Math.min(50,Math.max(1,Number(payload.blog_image_max_upload_mb)||20));payload.blog_excerpt_length=Math.min(400,Math.max(80,Number(payload.blog_excerpt_length)||180));payload.blog_content_width=Math.min(1200,Math.max(600,Number(payload.blog_content_width)||760));payload.blog_home_limit=Math.min(12,Math.max(1,Number(payload.blog_home_limit)||3));payload.blog_page_size=Math.min(30,Math.max(1,Number(payload.blog_page_size)||9));submit.disabled=true;submit.textContent='Saving…';try{await api('/rest/v1/site_settings?id=eq.'+encodeURIComponent(d.id),{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify(payload)});toast('Website settings saved.');await settingsPage();}catch(err){toast('Could not save settings: '+err.message);}finally{if(submit){submit.disabled=false;submit.textContent='Save settings';}}};}
 
 /* ===== Admin overhaul: Founder / Joblira / Services / Media / Account ===== */
+/* Shared image helpers (top-level so Founder/Joblira/Services/Media widgets can use them;
+   the blog editor keeps its own scoped copies). Output is always < 1 MB. */
+async function compressImage(file){
+  if(!file||!/^image\/(jpeg|png|webp|avif)$/.test(file.type))throw new Error('Choose a JPEG, PNG, WebP or AVIF image.');
+  if(file.size>20*1024*1024)throw new Error('Image is larger than 20 MB. Choose a smaller source image.');
+  const image=await new Promise((resolve,reject)=>{const img=new Image(),url=URL.createObjectURL(file);img.onload=()=>{URL.revokeObjectURL(url);resolve(img);};img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error('This image could not be opened.'));};img.src=url;});
+  if(!image.naturalWidth||!image.naturalHeight||image.naturalWidth*image.naturalHeight>40000000)throw new Error('Image dimensions are invalid or too large.');
+  const scale=Math.min(1,2000/image.naturalWidth,2000/image.naturalHeight),canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(image.naturalWidth*scale));canvas.height=Math.max(1,Math.round(image.naturalHeight*scale));
+  const ctx=canvas.getContext('2d',{alpha:false});ctx.drawImage(image,0,0,canvas.width,canvas.height);
+  let blob=null; for(const q of [0.82,0.7,0.58,0.46,0.36]){ blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/webp',q)); if(blob&&blob.size<950000)break; } while(blob&&blob.size>=950000&&canvas.width>480){ canvas.width=Math.max(320,Math.round(canvas.width*0.75)); canvas.height=Math.max(320,Math.round(canvas.height*0.75)); ctx.fillStyle='#ffffff'; ctx.fillRect(0,0,canvas.width,canvas.height); ctx.drawImage(image,0,0,canvas.width,canvas.height); blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/webp',0.55)); } if(!blob)throw new Error('Image compression failed in this browser.'); if(blob.size>=1000000)throw new Error('Could not compress this image below 1 MB. Choose a smaller or simpler image.'); return {blob,width:canvas.width,height:canvas.height};
+ }
+async function uploadImage(file, folder){
+  if(!window.supabase||!window.supabase.createClient)throw new Error('Image uploader is unavailable. Reload the admin page.');
+  const compressed=await compressImage(file);
+  const client=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
+  const session=state.session||{};
+  const set=await client.auth.setSession({access_token:session.access_token,refresh_token:session.refresh_token});
+  if(set.error)throw set.error;
+  const path=(folder?String(folder).replace(/\/+$/,'')+'/':'')+new Date().toISOString().slice(0,10)+'/'+crypto.randomUUID()+'.webp';
+  const uploaded=await client.storage.from('vatous-blog-media').upload(path,compressed.blob,{contentType:'image/webp',cacheControl:'31536000',upsert:false});
+  if(uploaded.error)throw uploaded.error;
+  return {url:client.storage.from('vatous-blog-media').getPublicUrl(uploaded.data.path).data.publicUrl,width:compressed.width,height:compressed.height,size:compressed.blob.size};
+ }
+async function storageImagePath(url){
+  if(!url)return null;
+  let parsed;try{parsed=new URL(url,location.origin);}catch(_){return null;}
+  const marker='/storage/v1/object/public/vatous-blog-media/';
+  const at=parsed.pathname.indexOf(marker);
+  if(at<0||parsed.origin!==new URL(SB_URL).origin)return null;
+  try{return decodeURIComponent(parsed.pathname.slice(at+marker.length));}catch(_){return null;}
+ }
+async function deleteUploadedImage(url){
+  const path=await storageImagePath(url);
+  if(!path)throw new Error('This is not a recognised image in the Vatous blog media bucket.');
+  if(!window.supabase||!window.supabase.createClient)throw new Error('Storage client unavailable. Reload the admin page.');
+  const client=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
+  const session=state.session||{};const set=await client.auth.setSession({access_token:session.access_token,refresh_token:session.refresh_token});if(set.error)throw set.error;
+  const out=await client.storage.from('vatous-blog-media').remove([path]);if(out.error)throw out.error;return path;
+ }
 async function loadSettings(){
   const d = await api('/rest/v1/site_settings?select=*&limit=1');
   state.settings = d[0] || {};
@@ -292,7 +328,7 @@ function imageWidget(prefix, label, help, url){
     + '<button type="button" class="btn danger" data-remove-btn' + (url ? '' : ' disabled') + '>Remove image</button></div>'
     + '<p class="muted small upload-status" role="status"></p></div>';
 }
-function bindImageWidget(prefix, settingKey){
+function bindImageWidget(prefix, settingKey, folder){
   const box = document.querySelector('[data-widget="' + prefix + '"]');
   if (!box) return;
   const file = box.querySelector('[data-upload-file]'), btn = box.querySelector('[data-upload-btn]'),
@@ -309,7 +345,7 @@ function bindImageWidget(prefix, settingKey){
     btn.disabled = true; const old = btn.textContent; btn.textContent = 'Uploading…';
     status.textContent = 'Compressing and uploading…';
     try {
-      const out = await uploadImage(f);
+      const out = await uploadImage(f, folder);
       await patchSettings({ [settingKey]: out.url });
       prev.innerHTML = '<img src="' + esc(out.url) + '" alt="">';
       rm.disabled = false; file.value = '';
@@ -340,14 +376,14 @@ function fieldHtml(k, l, v, ta){
 async function founderPage(){
   const d = await loadSettings();
   $('#content').innerHTML = '<div class="heading"><div><h2>Founder profile</h2><p class="muted">Manage Sam Ayodele\u2019s profile and photograph as shown on the public About page.</p></div><div class="actions"><button class="btn" type="button" id="founder-view">View public About page</button></div></div>'
-    + imageWidget('founder', 'Founder photograph', 'JPG, PNG or WebP, up to 20 MB. Compressed automatically and shown in the portrait frame on the About page.', d.founder_photo || '')
+    + imageWidget('founder', 'Founder photograph', 'JPG, PNG or WebP. Compressed automatically to under 1 MB and shown in the portrait frame on the About page.', d.founder_photo || '')
     + '<form class="card editor" id="founder-form" style="margin-top:18px"><div class="form-grid">'
     + fieldHtml('founder_name', 'Full name', d.founder_name)
     + fieldHtml('founder_role', 'Professional title / positioning', d.founder_role, true)
     + fieldHtml('founder_bio', 'Biography', d.founder_bio, true)
     + fieldHtml('founder_quote', 'Quote', d.founder_quote, true)
     + '</div><div class="actions"><button class="btn primary" type="submit">Save profile text</button></div></form>';
-  bindImageWidget('founder', 'founder_photo');
+  bindImageWidget('founder', 'founder_photo', 'founder');
   $('#founder-view').onclick = () => window.open('/about', '_blank', 'noopener');
   $('#founder-form').onsubmit = async e => {
     e.preventDefault();
@@ -372,8 +408,8 @@ async function jobliraPage(){
     + '<div id="joblira-img-main"></div><div id="joblira-img-alt"></div>';
   $('#joblira-img-main').innerHTML = imageWidget('joblira_main', 'Main Joblira image (dashboard poster)', 'The main promotional visual at the top of the public Joblira page. JPG, PNG or WebP.', d.joblira_image || '');
   $('#joblira-img-alt').innerHTML = imageWidget('joblira_alt', 'Supporting Joblira image (mobile view)', 'The second visual on the public Joblira page. JPG, PNG or WebP.', d.joblira_image_2 || '');
-  bindImageWidget('joblira_main', 'joblira_image');
-  bindImageWidget('joblira_alt', 'joblira_image_2');
+  bindImageWidget('joblira_main', 'joblira_image', 'joblira');
+  bindImageWidget('joblira_alt', 'joblira_image_2', 'joblira');
   $('#joblira-view').onclick = () => window.open('/joblira', '_blank', 'noopener');
   $('#joblira-text-form').onsubmit = async e => {
     e.preventDefault();
@@ -433,7 +469,7 @@ async function servicesPage(){
     up.onclick = async () => {
       const f = file.files && file.files[0]; if (!f) { toast('Choose an image first.'); return; }
       up.disabled = true; up.textContent = 'Uploading…'; status.textContent = 'Compressing and uploading…';
-      try { const out = await uploadImage(f); $('#svc-hero-url').value = out.url; prev.innerHTML = '<img src="' + esc(out.url) + '" alt="">'; rm.disabled = false; status.textContent = 'Staged — click Save service to store it.'; toast('Image uploaded. Save the service to store it.'); }
+      try { const out = await uploadImage(f, 'services'); $('#svc-hero-url').value = out.url; prev.innerHTML = '<img src="' + esc(out.url) + '" alt="">'; rm.disabled = false; status.textContent = 'Staged — click Save service to store it.'; toast('Image uploaded. Save the service to store it.'); }
       catch (e) { status.textContent = 'Upload failed: ' + e.message; toast('Upload failed: ' + e.message); }
       finally { up.disabled = false; up.textContent = 'Upload & save'; }
     };
@@ -482,7 +518,7 @@ async function servicesPage(){
 }
 async function mediaPage(){
   $('#content').innerHTML = '<div class="heading"><div><h2>Media library</h2><p class="muted">All uploaded images in persistent storage. Search, preview, set alt text, or delete unused files.</p></div></div>'
-    + '<form class="card editor" id="media-upload-form"><h3>Upload image</h3><p class="muted small">JPG, PNG, WebP or AVIF up to 20 MB. Images are compressed to WebP automatically.</p>'
+    + '<form class="card editor" id="media-upload-form"><h3>Upload image</h3><p class="muted small">JPG, PNG, WebP or AVIF up to 20 MB. Images are compressed to WebP under 1 MB automatically.</p>'
     + '<input type="file" id="media-upload-file" accept="image/jpeg,image/png,image/webp,image/avif"> '
     + '<button class="btn primary" type="submit" id="media-upload-btn">Upload</button>'
     + '<p class="muted small" id="media-upload-status" role="status"></p></form>'
