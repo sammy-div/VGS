@@ -3809,3 +3809,30 @@ html{scroll-behavior:smooth;scroll-padding-top:88px}
 @media (prefers-reduced-motion: reduce) {
   .hero-panel > *, .home-hero__copy > * { animation: none !important; }
 }
+/* ==== About page (round 3) ==== */
+.about-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 32px; margin-top: 38px; border-top: 1px solid var(--line); padding-top: 24px; }
+.about-facts strong { display: block; margin-bottom: 4px; }
+.about-facts span { color: var(--muted); font-size: var(--t-small); line-height: 1.55; }
+.about-values { display: grid; grid-template-columns: 1fr 1fr; gap: 0 48px; }
+.about-values > div { border-top: 1px solid var(--line); padding: 22px 0; }
+.about-founder { display: grid; grid-template-columns: minmax(280px, 380px) minmax(0, 1fr); gap: clamp(28px, 5vw, 64px); align-items: start; }
+.about-photo { position: relative; border-radius: 24px; overflow: hidden; background: var(--brand-050); aspect-ratio: 4 / 5; box-shadow: var(--shadow-md); }
+.about-photo img { width: 100%; height: 100%; object-fit: cover; object-position: center 22%; display: block; }
+.about-photo-fallback { position: absolute; inset: 0; display: grid; place-items: center; background: var(--brand); color: #fff; }
+.about-photo-fallback span { font-family: var(--font-serif); font-size: clamp(4rem, 10vw, 7rem); line-height: 1; }
+.about-founder-name { font-size: 1.3rem; font-weight: 700; margin-top: 20px; }
+.about-founder-role { color: var(--brand); font-weight: 600; margin-top: 4px; line-height: 1.55; }
+.about-quote { margin: 28px 0 0; font-family: var(--font-serif); font-style: italic; font-size: clamp(1.25rem, 1rem + 1vw, 1.6rem); line-height: 1.45; max-width: 34ch; }
+.about-areas { display: grid; grid-template-columns: 1fr 1fr; gap: 0 48px; }
+.about-area { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 16px; border-top: 1px solid var(--line); padding: 22px 0; }
+.about-area__no { color: var(--brand); font-weight: 700; font-size: var(--t-small); padding-top: 6px; }
+.about-joblira { background: var(--teal); color: #fff; border-radius: 28px; padding: clamp(28px, 5vw, 56px); }
+.about-joblira h2 { color: #fff; }
+.about-joblira p { color: rgba(255,255,255,.9); }
+@media (max-width: 860px) {
+  .about-facts, .about-values, .about-areas, .about-founder { grid-template-columns: 1fr; }
+}
+.page-about .hero--about .hero-title { font-size: clamp(2.2rem, 3.2vw, 3.2rem); max-width: 24ch; line-height: 1.08; }
+@media (max-width: 760px) {
+  .page-about .hero--about .hero-title { font-size: clamp(2.35rem, 10vw, 4rem); max-width: 13ch; }
+}
