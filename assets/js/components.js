@@ -38,7 +38,7 @@
   /* ---------- Primary navigation ---------- */
   const NAV = [
     ['Home', '/'],
-    ['What We Do', 'services.html'],
+    ['Services', 'services.html'],
     ['Products', 'products.html'],
     ['About', 'about.html'],
     ['Insights', 'insights.html'],
@@ -49,19 +49,20 @@
   const isCurrent = (href) => ((href === '/' && (path === '/' || path === 'index.html')) || href === path ? ' aria-current="page"' : '');
 
   const SERVICE_LINKS = [
-    ['Digital product development', 'product-development.html'],
-    ['AI and intelligent systems', 'ai-solutions.html'],
-    ['Automation and integrations', 'automation.html'],
-    ['Creative and brand', 'creative-brand.html'],
-    ['Technology and business advisory', 'advisory.html'],
-    ['Learning and enablement', 'learning.html']
+    ['Web Design & Development', 'services.html#web-design-development'],
+    ['Software & Digital Product Development', 'services.html#software-product-development'],
+    ['Branding & Creative Design', 'services.html#branding-creative-design'],
+    ['Digital Strategy & Consulting', 'services.html#digital-strategy-consulting'],
+    ['Digital Marketing & Communications', 'services.html#digital-marketing-communications'],
+    ['IT Support & Technology Solutions', 'services.html#it-support-solutions'],
+    ['Academy & Professional Training', 'services.html#academy-training'],
   ];
 
   const navLinks = NAV.map(([label, href]) => {
-    if (label === 'What We Do') {
+    if (label === 'Services') {
       return `<div class="nav-dropdown">
         <a href="${href}" class="nav-link nav-link--parent"${isCurrent(href)} aria-haspopup="true">${label}<span class="nav-chevron" aria-hidden="true">⌄</span></a>
-        <div class="nav-submenu" aria-label="What We Do pages">
+        <div class="nav-submenu" aria-label="Services pages">
           <a class="nav-submenu__overview" href="services.html">Overview <span aria-hidden="true">↗</span></a>
           ${SERVICE_LINKS.map(([sub, url]) => `<a href="${url}">${sub}<span aria-hidden="true">↗</span></a>`).join('')}
         </div>
@@ -71,7 +72,7 @@
   }).join('');
 
   const mobileLinks = NAV.map(([label, href], i) => {
-    const parent = label === 'What We Do';
+    const parent = label === 'Services';
     return `<div class="mobile-nav-group${parent ? ' mobile-nav-group--services' : ''}">
       ${parent
         ? `<button class="mobile-nav-toggle" type="button" aria-expanded="false" aria-controls="mobile-services-submenu"><span>${label}</span><span class="mobile-nav-number mono muted">${String(i).padStart(2, '0')}</span><span class="mobile-nav-chevron" aria-hidden="true">⌄</span></button>
@@ -87,7 +88,7 @@
       ${LOGO}
       <nav class="nav-links" aria-label="Primary">${navLinks}</nav>
       <div class="nav-cta">
-        <a href="contact.html" class="btn btn--sm">Discuss a Project</a>
+        <a href="contact.html" class="btn btn--sm">Start a project</a>
       </div>
       <button id="menu-open" class="burger" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 7h18M3 12h18M3 17h18"/></svg>
@@ -97,14 +98,14 @@
 
   <div id="mobile-menu" class="mobile-menu" role="dialog" aria-modal="true" aria-label="Menu">
     <div class="mobile-head">
-      <span class="mobile-menu-kicker">EXPLORE VATous</span>
+      <span class="mobile-menu-kicker">EXPLORE VATOUS</span>
       <button id="menu-close" class="icon-btn" aria-label="Close menu">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
       </button>
     </div>
     <nav class="mobile-links" aria-label="Mobile">${mobileLinks}</nav>
     <div class="mobile-foot">
-      <a href="contact.html" class="btn btn--block">Discuss a Project</a>
+      <a href="contact.html" class="btn btn--block">Start a project</a>
       <a href="mailto:info@vatous.com.ng" class="btn btn--ghost btn--block" data-setting-href="email">info@vatous.com.ng</a>
     </div>
   </div>`;
@@ -124,7 +125,7 @@
       <div class="footer-top">
         <div>
           ${LOGO_LIGHT}
-          <p class="footer-desc" data-setting="brand_description">Vatous Global develops digital products, delivers creative and technology solutions, and builds ventures that solve practical problems.</p>
+          <p class="footer-desc" data-setting="brand_description">Vatous Global Solutions Ltd designs websites and software, builds brands, improves digital visibility, provides IT support, and trains people and teams.</p>
           <form class="newsletter js-newsletter" novalidate>
             <label class="sr" for="foot-email">Email address</label>
             <input id="foot-email" class="field" type="email" name="email" placeholder="you@company.com" autocomplete="email" />
@@ -138,13 +139,15 @@
         </div>
 
         <div class="footer-col">
-          <h3>What we do</h3>
+          <h3>Services</h3>
           <ul>
-            <li><a href="services.html">Digital product development</a></li>
-            <li><a href="services.html#ai">AI and intelligent systems</a></li>
-            <li><a href="services.html#automation">Automation and integrations</a></li>
-            <li><a href="services.html#creative">Creative and brand</a></li>
-            <li><a href="services.html#learning">Training and enablement</a></li>
+            <li><a href="services.html#web-design-development">Web Design & Development</a></li>
+            <li><a href="services.html#software-product-development">Software & Digital Product Development</a></li>
+            <li><a href="services.html#branding-creative-design">Branding & Creative Design</a></li>
+            <li><a href="services.html#digital-strategy-consulting">Digital Strategy & Consulting</a></li>
+            <li><a href="services.html#digital-marketing-communications">Digital Marketing & Communications</a></li>
+            <li><a href="services.html#it-support-solutions">IT Support & Technology Solutions</a></li>
+            <li><a href="services.html#academy-training">Academy & Professional Training</a></li>
           </ul>
         </div>
 
@@ -153,7 +156,6 @@
           <ul>
             <li><a href="joblira.html">Joblira</a></li>
             <li><a href="products.html">All products</a></li>
-            <li><a href="services.html#learning">Training &amp; enablement</a></li>
           </ul>
         </div>
 
@@ -183,7 +185,6 @@
         <span class="footer-legal">
           <a href="privacy.html">Privacy</a>
           <a href="terms.html">Terms</a>
-          <a href="contact.html">Contact</a>
         </span>
       </div>
     </div>

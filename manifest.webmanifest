@@ -1,0 +1,14 @@
+{
+  "name": "Vatous Global Solutions Ltd",
+  "short_name": "Vatous",
+  "description": "Websites, software, branding, digital marketing, IT support and training by Vatous Global Solutions Ltd.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "minimal-ui",
+  "background_color": "#FAF8F2",
+  "theme_color": "#FAF8F2",
+  "icons": [
+    { "src": "/assets/images/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/assets/images/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

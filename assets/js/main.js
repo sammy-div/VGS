@@ -315,6 +315,17 @@
     email: v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()),
     min: (v, n) => v.trim().length >= +n
   };
+  // Preselect the help topic when arriving from a service CTA (?topic=...)
+  const topicParam = new URLSearchParams(location.search).get('topic');
+  if (topicParam) {
+    const topicSelect = document.getElementById('topic');
+    const aliases = { careers: 'Something else' };
+    const wanted = (aliases[topicParam.trim().toLowerCase()] || topicParam).trim().toLowerCase();
+    if (topicSelect) {
+      const match = [...topicSelect.options].find(o => o.text.trim().toLowerCase() === wanted || o.value.trim().toLowerCase() === wanted);
+      if (match) topicSelect.value = match.value;
+    }
+  }
   document.querySelectorAll('form.js-validate').forEach(form => {
     form.setAttribute('novalidate', '');
     const validateField = (field) => {

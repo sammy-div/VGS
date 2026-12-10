@@ -3726,3 +3726,38 @@ html{scroll-behavior:smooth;scroll-padding-top:88px}
 .blog-pagination{display:flex;justify-content:center;align-items:center;gap:18px;flex-wrap:wrap;margin:34px 0 8px}.blog-pagination [aria-disabled="true"]{opacity:.4;pointer-events:none}
 .blog-card-placeholder{height:100%;min-height:180px;display:grid;place-items:center;font:600 5rem 'Instrument Serif',serif;color:#19364a;background:linear-gradient(135deg,#e6f4f1,#f0ede2)}
 .article-hero{max-width:900px;margin:auto;padding:clamp(30px,6vw,80px) 0}.article-hero h1{max-width:18ch;margin:22px 0;line-height:1.02}.article-hero .insight-meta{margin-top:22px}.article-cover{display:block;width:100%;max-height:560px;object-fit:cover;border-radius:20px;margin-top:34px}.article-content{max-width:780px;font-size:1.08rem;line-height:1.85;overflow-wrap:anywhere}.article-content h2,.article-content h3{line-height:1.2;margin:2em 0 .7em}.article-content p,.article-content ul,.article-content ol,.article-content blockquote{margin:0 0 1.3em}.article-content img{max-width:100%;height:auto;border-radius:12px}.article-content figure{margin:2em 0}.article-content figcaption{font-size:.9rem;color:#697582}.article-content a{ text-decoration:underline;text-underline-offset:3px}
+
+
+/* ==== Website-wide optimisation pass ==== */
+:root {
+  --t-display: clamp(2.25rem, 1.4rem + 2.8vw, 3.75rem);
+  --t-1: clamp(1.9rem, 1.25rem + 2vw, 2.9rem);
+  --t-2: clamp(1.55rem, 1.15rem + 1.5vw, 2.2rem);
+  --sect: clamp(54px, 7vw, 96px);
+}
+.display, .h1 { letter-spacing: -.025em; }
+.hero-title, .hero-panel--split .hero-title, .hero-panel--split .hero-title--wide, .hero-panel--split .display {
+  font-size: clamp(2.3rem, 3.2vw + 1rem, 3.6rem); line-height: 1.08; max-width: 20ch;
+}
+.home-hero__title { font-size: clamp(2.3rem, 3vw + 1rem, 3.5rem); line-height: 1.08; }
+.hero--home, .hero--services, .hero--products, .hero--about, .hero--contact { background: var(--paper); background-image: none; }
+.hero--joblira { background: var(--brand); }
+.hero-panel, .hero-panel--paper { background-image: none; }
+.card, .home-service-card { box-shadow: var(--shadow-sm); }
+:focus-visible { outline: 3px solid var(--brand); outline-offset: 3px; border-radius: 4px; }
+.service-detail { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: clamp(20px, 4vw, 56px); padding: clamp(28px, 4vw, 48px) 0; border-top: 1px solid var(--line); }
+.service-caps { margin: 0; padding-left: 1.2rem; color: var(--ink-2); line-height: 1.7; }
+@media (max-width: 760px) { .service-detail { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
+/* Hero buttons must keep natural pill height (earlier flex-basis rules stretched them vertically). */
+.hero-actions .btn { flex: 0 0 auto; white-space: nowrap; }
+@media (max-width: 760px) {
+  .hero:not(.hero--home) .hero-actions .btn, main#main > .hero .hero-actions .btn { flex: 0 0 auto; height: auto; min-height: 52px; }
+}
+/* Cookie bar: on small screens drop the desktop centering transform. */
+@media (max-width: 720px) {
+  .cookie-bar { left: 10px; right: 10px; width: auto; transform: translateY(140%); }
+  .cookie-bar.show { transform: translateY(0); }
+}

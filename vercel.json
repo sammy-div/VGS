@@ -2,11 +2,88 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "cleanUrls": true,
   "trailingSlash": false,
+  "redirects": [
+    {
+      "source": "/advisory",
+      "destination": "/services#digital-strategy-consulting",
+      "permanent": true
+    },
+    {
+      "source": "/advisory.html",
+      "destination": "/services#digital-strategy-consulting",
+      "permanent": true
+    },
+    {
+      "source": "/ai-solutions",
+      "destination": "/services#software-product-development",
+      "permanent": true
+    },
+    {
+      "source": "/ai-solutions.html",
+      "destination": "/services#software-product-development",
+      "permanent": true
+    },
+    {
+      "source": "/automation",
+      "destination": "/services#software-product-development",
+      "permanent": true
+    },
+    {
+      "source": "/automation.html",
+      "destination": "/services#software-product-development",
+      "permanent": true
+    },
+    {
+      "source": "/creative-brand",
+      "destination": "/services#branding-creative-design",
+      "permanent": true
+    },
+    {
+      "source": "/creative-brand.html",
+      "destination": "/services#branding-creative-design",
+      "permanent": true
+    },
+    {
+      "source": "/learning",
+      "destination": "/services#academy-training",
+      "permanent": true
+    },
+    {
+      "source": "/learning.html",
+      "destination": "/services#academy-training",
+      "permanent": true
+    },
+    {
+      "source": "/product-development",
+      "destination": "/services#software-product-development",
+      "permanent": true
+    },
+    {
+      "source": "/product-development.html",
+      "destination": "/services#software-product-development",
+      "permanent": true
+    }
+  ],
   "rewrites": [
-    { "source": "/sitemap.xml", "destination": "/api/sitemap" },
-    { "source": "/blog/category/:slug", "destination": "/category" },
-    { "source": "/blog/:slug", "destination": "/article" },
-    { "source": "/blog", "destination": "/insights" },
-    { "source": "/insights/:slug", "destination": "/article" }
+    {
+      "source": "/sitemap.xml",
+      "destination": "/api/sitemap"
+    },
+    {
+      "source": "/blog/category/:slug",
+      "destination": "/category"
+    },
+    {
+      "source": "/blog/:slug",
+      "destination": "/article"
+    },
+    {
+      "source": "/blog",
+      "destination": "/insights"
+    },
+    {
+      "source": "/insights/:slug",
+      "destination": "/article"
+    }
   ]
 }
